@@ -8,6 +8,7 @@ import { backOrReplace } from "@/lib/navigation";
 import { useLanguage } from "@/lib/i18n";
 import TabHeader from "@/components/nav/TabHeader";
 import BackButton from "@/components/nav/BackButton";
+import TabBottomAd from "@/components/ads/TabBottomAd";
 
 /* ─────────────────────────────────────────────────────────────────
  * Wins History — 기록 탭의 하위 페이지 (/record/history)
@@ -172,6 +173,8 @@ export default function WinsHistoryPage() {
             })}
           </div>
         )}
+        {/* 광고 자리 — 웹·스토어 앱에선 렌더 없음, 토스 미니앱만 하단 배너(components/ads/TabBottomAd). */}
+        <TabBottomAd placement="history" />
       </main>
     </div>
   );

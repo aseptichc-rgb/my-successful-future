@@ -48,6 +48,11 @@ export function computeTrialStatus(
     return { kind: "trial", daysLeft };
   }
 
+  // 광고 이용권으로 AI 기능이 열려 있는 동안엔 "체험이 끝났어요" 가 사실이 아니다 — 배너 없음.
+  if (entitlement.kind === "adPass") {
+    return { kind: "none" };
+  }
+
   // 여기부터 entitlement 는 'free' — 트라이얼이 있었고 지났으면 만료, 아니면 정보 없음.
   if (isPositiveNumber(trialEndsAt) && trialEndsAt <= now) {
     return { kind: "expired" };

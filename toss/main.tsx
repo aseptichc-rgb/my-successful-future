@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { TDSMobileAITProvider } from '@toss/tds-mobile-ait';
 import { Button, TDSMobileProvider } from '@toss/tds-mobile';
 import LanguageBridge from '../components/LanguageBridge';
@@ -15,6 +15,32 @@ import Paywall from './components/Paywall';
 import ErrorBoundary from './components/ErrorBoundary';
 import './styles.css';
 import { isTossHost } from './environment';
+import { initBanners, maybeShowInterstitial, preloadFullScreenAd } from './ads';
+
+/** 전면 광고를 띄워도 되는 화면 전환 도착지 — 사용자가 직접 넘어가는 하위 화면만(첫 화면·오늘 탭 제외). */
+const INTERSTITIAL_DESTINATIONS: ReadonlySet<string> = new Set(['/progress', '/record/history']);
+
+/**
+ * 광고 생명주기 — 배너 SDK 초기화와 전면 광고 프리로드를 앱 시작 시 1회 하고,
+ * 화면 전환 시점에만 전면 광고를 시도한다(빈도 제한은 ads.maybeShowInterstitial 이 담당).
+ */
+function AdLifecycle() {
+  const { pathname } = useLocation();
+  const previous = useRef<string | null>(null);
+  useEffect(() => {
+    if (!isTossHost()) return;
+    void initBanners();
+    preloadFullScreenAd('interstitial');
+  }, []);
+  useEffect(() => {
+    const from = previous.current;
+    previous.current = pathname;
+    // 최초 진입(from === null)은 전환이 아니다 — 앱을 연 직후 전면 광고 금지.
+    if (from === null || from === pathname || !isTossHost()) return;
+    if (INTERSTITIAL_DESTINATIONS.has(pathname)) maybeShowInterstitial();
+  }, [pathname]);
+  return null;
+}
 
 function TossTheme({ children }: { children: ReactNode }) {
   // Tailwind already supplies the reset. TDS's unlayered reset overrides its
@@ -54,7 +80,7 @@ function SignedIn({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 function App() {
-  return <BrowserRouter><TossNavigation /><TossTheme><AuthProvider><LanguageBridge>
+  return <BrowserRouter><TossNavigation /><AdLifecycle /><TossTheme><AuthProvider><LanguageBridge>
     <Suspense fallback={<BootSplash />}>
       <Routes>
         <Route path="/" element={<Intro />} />

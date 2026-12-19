@@ -17,6 +17,8 @@
       "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
       "@/lib/auth-context": ["./auth-context.tsx"],
       "@/lib/authedFetch": ["./authedFetch.ts"],
+      "@/components/ads/TabBottomAd": ["./components/BannerAd.tsx"],
+      "@/lib/useProPurchase": ["./useProPurchase.ts"],
       "next/navigation": ["./navigation.tsx"],
       "next/link": ["./Link.tsx"],
       "next/image": ["./Image.tsx"],

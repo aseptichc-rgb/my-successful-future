@@ -37,6 +37,8 @@ export const EVENT_NAMES = [
   "feedback_submitted",
   /** 클라. 스트릭 카드 공유 시트가 실제로 열림(공유 완료 여부는 OS 가 알려주지 않는다) — props.method. */
   "streak_shared",
+  /** 서버. 토스 미니앱에서 보상형 광고 시청 후 AI 이용권 발급 — props.granted(false=이미 유효). */
+  "ad_pass_granted",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];

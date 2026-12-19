@@ -24,6 +24,7 @@ import LockedTeaserRow from "@/components/home/LockedTeaserRow";
 import TodayWinsCard from "@/components/record/TodayWinsCard";
 import TomorrowActionRow from "@/components/record/TomorrowActionRow";
 import WeeklyReviewCard from "@/components/home/WeeklyReviewCard";
+import TabBottomAd from "@/components/ads/TabBottomAd";
 
 /* ─────────────────────────────────────────────────────────────────
  * 기록 탭 — 선택 입력의 집. 순서는 고정이다:
@@ -117,6 +118,8 @@ export default function RecordPage() {
             <WeeklyReviewCard review={weeklyReview} />
           </div>
         )}
+        {/* 광고 자리 — 웹·스토어 앱에선 렌더 없음, 토스 미니앱만 하단 배너(components/ads/TabBottomAd). */}
+        <TabBottomAd placement="record" />
       </main>
     </div>
   );

@@ -45,6 +45,7 @@ import TabHeader from "@/components/nav/TabHeader";
 import SettingsButton from "@/components/nav/SettingsButton";
 import { useLanguage } from "@/lib/i18n";
 import type { DailyMotivation, FutureVision } from "@/types";
+import TabBottomAd from "@/components/ads/TabBottomAd";
 
 /* ─────────────────────────────────────────────────────────────────
  * Anima 오늘 탭 — "오늘 하나"
@@ -663,6 +664,8 @@ export default function HomeDashboardPage() {
             />
           </div>
         )}
+        {/* 광고 자리 — 웹·스토어 앱에선 렌더 없음, 토스 미니앱만 하단 배너(components/ads/TabBottomAd). */}
+        <TabBottomAd placement="home" />
       </main>
 
       {/* 실행 설계 시트 — if-then 카드 CTA 로 이 자리에서 바로 연다(탭 이동 없음). */}

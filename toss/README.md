@@ -16,6 +16,8 @@ npm run build
 
 빌드에는 저장소 루트 환경 파일 또는 실행 환경의 공개 Firebase 설정 `NEXT_PUBLIC_FIREBASE_{API_KEY,AUTH_DOMAIN,PROJECT_ID,STORAGE_BUCKET,MESSAGING_SENDER_ID,APP_ID}`가 필요하다. 누락되면 빌드를 중단한다. 서버 인증서·개인 키를 이 설정에 넣지 않는다.
 
+`npm ci`가 Windows용 rolldown 네이티브 바이너리(선택 의존성)를 빠뜨리면 루트의 다른 버전을 잡아 `getCodeIdentity is not a function` 같은 오류로 빌드가 멈춘다. 이때는 이 폴더에서 `npm install --no-save @rolldown/binding-win32-x64-msvc@<package-lock의 rolldown 버전>`으로 맞춘다.
+
 2026-11-12 반려 보완 버전 **20261112-3**을 재심사 제출했고 콘솔의 **검토 중** 상태를 확인했다. 카테고리와 온보딩의 자사 앱 설치·위젯 안내를 수정했다. 파일 해시·검증·실기기 제약은 [제출 기록](review-20261112.md)을 따른다.
 
 ## 콘솔과 서버
@@ -33,6 +35,32 @@ npm run build
 토스 SDK의 `User.createAnonymousKeyAuthCode()`가 발급한 일회용 코드를 서버에서 mTLS로 교환하고, 서버가 확인한 anonKey를 단방향 Firebase UID로 변환한다. 클라이언트에서 보낸 원시 사용자 키는 로그인 근거로 받지 않는다. 기존 Anima 계정과 자동 병합하지 않는다. 인증 코드·anonKey·토큰을 로그나 Firestore에 저장하지 않는다.
 
 Firebase Firestore의 기존 사용자 규칙을 유지한다. 인증 토큰은 Authorization 헤더로 보내며 웹 세션 쿠키를 토스 도메인으로 공유하지 않는다. SDK 3.9의 CORS는 `https://anima.apps.tossmini.com`과 `https://anima.private-apps.tossmini.com`에만 허용한다. Origin 목록은 `lib/tossOrigins.ts`를 서버 요청 검증과 Next.js 응답 헤더가 공유한다. `web.tossmini.com`·`private-web.tossmini.com`은 SDK 3.0.x에서만 쓰던 Origin이므로 혼동하지 않는다.
+
+## 광고 수익화 · 2026-12-19
+
+토스 버전은 유료 상품을 팔지 않고 앱인토스 인앱 광고로만 수익을 낸다. 결제 훅은 빌드에서 '결제 불가' 스텁(`useProPurchase.ts`)으로 교체되어 온보딩 평생권 제안과 스토어 결제 브릿지가 번들에 들어오지 않는다.
+
+| 형식 | 위치 | 규칙 |
+| --- | --- | --- |
+| 배너 | 홈·기록·성장·기록 모아보기 탭의 **맨 아래** (`components/BannerAd.tsx`) | 화면당 1개, 상단 금지, 채워지지 않으면 자리를 숨긴다 |
+| 전면 | 성장·기록 모아보기로 **화면 전환할 때만** (`main.tsx` AdLifecycle) | 한국 시간 하루 1회, 세션 시작 60초 이후, 미리 받아 둔 광고만. 앱 열기·닫기에는 띄우지 않는다 |
+| 보상형 | 14일 AI 체험이 끝난 뒤 페이월 시트·홈 안내 카드 | `userEarnedReward` 를 받은 경우에만 서버가 AI 이용권 24시간을 연다 |
+
+보상형 → `POST /api/toss/ad-pass` → Firebase custom claim `adPassUntil`(24시간). 서버는 토스 계정(`tossApp: 'anima'`)만 받고, 아직 유효한 이용권이 있으면 연장하지 않는다(광고 시청을 서버에서 검증할 수 없으므로 반복 호출로 무한 연장되지 않게). 클라이언트는 `getIdToken(true)`로 새 claim을 받아 즉시 AI 게이트를 통과한다. AI 기능 없이도 오늘의 실천과 하루 기록은 광고 없이 계속 쓸 수 있다.
+
+### 광고 그룹 ID
+
+콘솔 **인앱 광고**에서 배너·보상형·전면 광고 그룹을 하나씩 만들고 저장소 루트 `.env.local`에 넣는다. 공개 ID이므로 `NEXT_PUBLIC_` 접두사를 쓴다.
+
+```
+NEXT_PUBLIC_TOSS_AD_BANNER_ID=
+NEXT_PUBLIC_TOSS_AD_REWARDED_ID=
+NEXT_PUBLIC_TOSS_AD_INTERSTITIAL_ID=
+```
+
+세 값이 없으면 `npm run build`가 중단된다. 테스트 번들만 필요하면 `TOSS_ALLOW_TEST_ADS=1`을 붙여 빌드한다. 로컬 개발(`vite dev`)과 `private-apps` 테스트 도메인에서는 실제 ID가 있어도 항상 공식 테스트 ID(`ait-ad-test-*`)를 쓴다 — 테스트 중 실제 광고 ID 사용은 정책 위반이다.
+
+광고는 자연 유입 방문자 500명 이후 활성화되고, 사업자·정산 정보 등록이 필요하다. 광고가 없거나 실패해도 모든 화면은 그대로 동작한다.
 
 ## 2026-11-05 업로드 준비
 

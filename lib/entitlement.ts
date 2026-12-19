@@ -32,7 +32,15 @@ export type Entitlement =
       platform: EntitlementPlatform;
     }
   | { kind: "trial"; trialEndsAt: number }
+  /**
+   * 광고 이용권 — 토스 미니앱에서 보상형 광고를 끝까지 본 사용자에게 기간 한정으로 여는 AI 기능 권한.
+   * 결제가 아니므로 isPaidPro 는 false. 발급 규칙은 [lib/adPass.ts], claim 은 AD_PASS_CLAIM.
+   */
+  | { kind: "adPass"; expiresAt: number }
   | { kind: "free" };
+
+/** 광고 이용권 만료 시각(ms)을 담는 custom claim 키 — /api/toss/ad-pass 만 박는다. */
+export const AD_PASS_CLAIM = "adPassUntil";
 
 function isPositiveNumber(v: unknown): v is number {
   return typeof v === "number" && Number.isFinite(v) && v > 0;
@@ -97,6 +105,13 @@ export function readEntitlement(
     return { kind: "trial", trialEndsAt: claims.trialEndsAt };
   }
 
+  // 체험이 끝난 토스 사용자가 보상형 광고로 연 기간 한정 AI 이용권. 체험보다 뒤에 본다 —
+  // 둘 다 살아 있으면 더 넓은 의미의 체험 상태(남은 일수 안내)를 우선한다.
+  const adPassUntil = claims[AD_PASS_CLAIM];
+  if (isPositiveNumber(adPassUntil) && adPassUntil > now) {
+    return { kind: "adPass", expiresAt: adPassUntil };
+  }
+
   return { kind: "free" };
 }
 
@@ -105,7 +120,8 @@ export function readEntitlement(
  * 보호 라우트의 게이트는 이 함수만 호출한다 (claim 의 구체 형식을 모름).
  */
 export function hasProAccess(ent: Entitlement): boolean {
-  return ent.kind === "membership" ? ent.expiresAt > Date.now() : ent.kind !== "free";
+  if (ent.kind === "membership" || ent.kind === "adPass") return ent.expiresAt > Date.now();
+  return ent.kind !== "free";
 }
 
 /**

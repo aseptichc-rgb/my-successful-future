@@ -19,6 +19,7 @@ import SettingsButton from "@/components/nav/SettingsButton";
 import ShareStreakButton from "@/components/progress/ShareStreakButton";
 import { useLanguage, type DictKey } from "@/lib/i18n";
 import type { IdentityProgress } from "@/types";
+import TabBottomAd from "@/components/ads/TabBottomAd";
 
 /* ─────────────────────────────────────────────────────────────────
  * Progress — 스트릭 회복탄력성 + 정체성 증거 장부
@@ -370,6 +371,8 @@ export default function ProgressPage() {
             })}
           </GroupedSection>
         )}
+        {/* 광고 자리 — 웹·스토어 앱에선 렌더 없음, 토스 미니앱만 하단 배너(components/ads/TabBottomAd). */}
+        <TabBottomAd placement="progress" />
       </main>
     </div>
   );

@@ -33,6 +33,7 @@ import { detectPurchaseEnv } from "@/lib/purchaseEnv";
 import { detectEventPlatform, track } from "@/lib/track";
 import { isAndroidApp, notifyAndroidPurchase, notifyAndroidRestore } from "@/lib/widgetBridge";
 import { PURCHASES_ENABLED } from "@/lib/constants/billing";
+import type { ProNotice, ProPurchase, PurchaseSource } from "@/lib/proPurchaseTypes";
 
 /** 결제 대기 폴링 시작 간격(ms). 이후 백오프로 늘어난다. */
 const ENTITLEMENT_POLL_INTERVAL_MS = 2_000;
@@ -49,33 +50,7 @@ const ENTITLEMENT_RESTORE_TIMEOUT_MS = 30_000;
 /** 결제 시트가 오래 떠 있어도 무한 대기는 막는 절대 상한 — 진행 중 결제를 끊지 않도록 넉넉히. */
 const ENTITLEMENT_HARD_CEILING_MS = 5 * 60_000;
 
-export type PurchaseSource = "onboarding" | "settings";
-
-export interface ProNotice {
-  title: string;
-  description?: string;
-  tone?: "success" | "error";
-}
-
-export interface ProPurchase {
-  /** 이 기기에서 인앱결제가 가능한가(iOS StoreKit / 안드로이드 앱). 서버 렌더는 false. */
-  available: boolean;
-  /** 스토어가 준 현지 가격 문자열. 못 받으면 null(안드로이드 결제 시트가 가격을 보여준다). */
-  price: string | null;
-  /** 이미 유료 권한이 있는가. */
-  proActive: boolean;
-  purchasing: boolean;
-  restoring: boolean;
-  /** 게스트 — 구매 대신 계정 연결을 안내해야 한다. */
-  needsAccount: boolean;
-  /** 결제/복원 결과 안내. 화면이 NoticeDialog 로 띄운다. */
-  notice: ProNotice | null;
-  clearNotice: () => void;
-  /** 결제 시작. 권한 부여가 확인되면 true. 취소·실패·미완료·게스트면 false. */
-  purchase: (source: PurchaseSource) => Promise<boolean>;
-  /** 구매 복원. 권한이 복원되면 true. */
-  restore: () => Promise<boolean>;
-}
+export type { ProNotice, ProPurchase, PurchaseSource };
 
 type TokenUser = {
   getIdTokenResult: (force?: boolean) => Promise<{ claims: Record<string, unknown> }>;
